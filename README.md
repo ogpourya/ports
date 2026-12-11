@@ -25,6 +25,8 @@ Show every open UDP and TCP port on this machine.
 GOPROXY=direct go install github.com/ogpourya/ports@latest
 ```
 
+Or download the Linux binary (amd64 or arm64) from [Releases](https://github.com/ogpourya/ports/releases).
+
 ## Use
 
 ```sh

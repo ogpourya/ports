@@ -22,7 +22,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
-const version = "1.0.0"
+var version = "1.0.0" // overridden at release time via -ldflags "-X main.version=..."
 
 const usage = `Usage: ports [options]
 
