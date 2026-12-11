@@ -16,12 +16,17 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: release
+      cancel-in-progress: false
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.tag || github.ref }}
+      # actions/checkout cannot fetch a SHA-256 repo (it inits SHA-1);
+      # a plain clone negotiates the object format with the server.
+      - name: Checkout
+        run: git clone --depth=1 --branch "$TAG" "https://github.com/${GITHUB_REPOSITORY}.git" .
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -36,6 +41,10 @@ jobs:
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >-
-          gh release create "$TAG" dist/ports-linux-*
-          --title "$TAG" --generate-notes --verify-tag
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/ports-linux-* --clobber
+          else
+            gh release create "$TAG" dist/ports-linux-* \
+              --title "$TAG" --generate-notes --verify-tag
+          fi
