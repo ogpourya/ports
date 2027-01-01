@@ -21,11 +21,18 @@ Show every open UDP and TCP port on this machine.
 
 ## Install
 
+Download the Linux binary (amd64 or arm64) from [Releases](https://github.com/ogpourya/ports/releases).
+
+Or build from source with a C23-capable compiler (GCC 14+ or Clang 18+):
+
 ```sh
-GOPROXY=direct go install github.com/ogpourya/ports@latest
+make
+install -Dm755 ports ~/.local/bin/ports
 ```
 
-Or download the Linux binary (amd64 or arm64) from [Releases](https://github.com/ogpourya/ports/releases).
+Release binaries are UPX-packed; run `make upx` locally if UPX is installed
+(`make UPX_FLAGS='--best --lzma' upx` is smaller but starts slower).
+Run the tests with `make test`.
 
 ## Use
 

@@ -14,12 +14,19 @@ permissions:
   contents: write
 
 jobs:
-  release:
-    runs-on: ubuntu-latest
+  build:
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
-    concurrency:
-      group: release
-      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+            upx_sha256: a559745c9de96101f77cab4a71c396556181b748fcade73e51cc5a6268dcecad
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+            upx_sha256: e227cff8f0458b9754c9fa8747d094237b34be0ad5466d6fc89d7cee542963a8
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
@@ -27,17 +34,48 @@ jobs:
       # a plain clone negotiates the object format with the server.
       - name: Checkout
         run: git clone --depth=1 --branch "$TAG" "https://github.com/${GITHUB_REPOSITORY}.git" .
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - run: go test ./...
+      - name: Install compiler
+        run: sudo apt-get update && sudo apt-get install -y gcc-14
+      - name: Install UPX
+        env:
+          UPX_VERSION: "5.3.1"
+          UPX_SHA256: ${{ matrix.upx_sha256 }}
+        run: |
+          url="https://github.com/upx/upx/releases/download/v${UPX_VERSION}/upx-${UPX_VERSION}-${{ matrix.arch }}_linux.tar.xz"
+          curl -fsSL -o /tmp/upx.tar.xz "$url"
+          echo "${UPX_SHA256}  /tmp/upx.tar.xz" | sha256sum -c -
+          tar -xJf /tmp/upx.tar.xz -C /tmp
+          sudo install -m755 "/tmp/upx-${UPX_VERSION}-${{ matrix.arch }}_linux/upx" /usr/local/bin/upx
+          upx --version | head -1
+      - run: make CC=gcc-14 test
       - name: Build
         run: |
-          for arch in amd64 arm64; do
-            CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath \
-              -ldflags "-s -w -X main.version=${TAG#v}" \
-              -o "dist/ports-linux-$arch" .
-          done
+          make clean
+          make CC=gcc-14 VERSION="${TAG#v}" upx
+          upx -t ports
+          ./ports -V
+          mkdir -p dist
+          cp ports "dist/ports-linux-${{ matrix.arch }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ports-linux-${{ matrix.arch }}
+          path: dist/ports-linux-${{ matrix.arch }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
