@@ -85,7 +85,7 @@ typedef struct {
 
 static void sb_init(sb_t *b)
 {
-    b->data = nullptr;
+    b->data = NULL;
     b->len = 0;
     b->cap = 0;
 }
@@ -141,7 +141,7 @@ static void PORTS_PRINTF_FMT(2, 0)
 {
     va_list ap2;
     va_copy(ap2, ap);
-    int n = vsnprintf(nullptr, 0, fmt, ap2);
+    int n = vsnprintf(NULL, 0, fmt, ap2);
     va_end(ap2);
     if (n < 0)
         return;
@@ -178,7 +178,7 @@ static char PORTS_PRINTF_FMT(1, 2) *xfmt(const char *fmt, ...)
     va_list ap, ap2;
     va_start(ap, fmt);
     va_copy(ap2, ap);
-    int n = vsnprintf(nullptr, 0, fmt, ap);
+    int n = vsnprintf(NULL, 0, fmt, ap);
     va_end(ap);
     if (n < 0) {
         va_end(ap2);
@@ -394,7 +394,7 @@ static bool parse_hex_uint(const char *s, size_t n, uint32_t max, uint32_t *out)
 
 void rows_init(rows_t *rows)
 {
-    rows->items = nullptr;
+    rows->items = NULL;
     rows->len = 0;
     rows->cap = 0;
 }
@@ -416,9 +416,9 @@ static void row_free_strings(ports_row *row)
     free(row->uid);
     free(row->inode);
     free(row->owner);
-    row->uid = nullptr;
-    row->inode = nullptr;
-    row->owner = nullptr;
+    row->uid = NULL;
+    row->inode = NULL;
+    row->owner = NULL;
 }
 
 void rows_free(rows_t *rows)
@@ -438,7 +438,7 @@ static void rows_truncate(rows_t *rows, size_t len)
 
 static void strlist_init(strlist_t *list)
 {
-    list->items = nullptr;
+    list->items = NULL;
     list->len = 0;
     list->cap = 0;
 }
@@ -726,7 +726,7 @@ static void handle_table_line(proto_t proto, const char *line, size_t len,
     memcpy(row->addr, local.text, strlen(local.text) + 1);
     row->uid = xstrndup(f[7].p, f[7].len);
     row->inode = xstrndup(f[9].p, f[9].len);
-    row->owner = nullptr;
+    row->owner = NULL;
 }
 
 int read_sockets(proto_t proto, const char *path, rows_t *out, char *err,
@@ -903,7 +903,7 @@ static uint64_t key_hash(const char *s, size_t n)
 static owner_entry *owner_map_lookup(const owner_map *map, const char *key)
 {
     if (map->cap == 0)
-        return nullptr;
+        return NULL;
     size_t klen = strlen(key);
     size_t mask = map->cap - 1;
     size_t pos = (size_t)(key_hash(key, klen) & mask);
@@ -912,7 +912,7 @@ static owner_entry *owner_map_lookup(const owner_map *map, const char *key)
             return &map->entries[pos];
         pos = (pos + 1) & mask;
     }
-    return nullptr;
+    return NULL;
 }
 
 static void owner_map_set(owner_map *map, const char *key, const char *val)
@@ -956,7 +956,7 @@ static void owner_map_free(owner_map *map)
         free(map->entries[i].val);
     }
     free(map->entries);
-    map->entries = nullptr;
+    map->entries = NULL;
     map->cap = 0;
     map->len = 0;
 }
@@ -978,7 +978,7 @@ static const char *uid_cache_lookup(const uid_cache *cache, const char *uid)
         if (strcmp(cache->items[i].uid, uid) == 0)
             return cache->items[i].name;
     }
-    return nullptr;
+    return NULL;
 }
 
 static void uid_cache_add(uid_cache *cache, const char *uid, const char *name)
@@ -1000,7 +1000,7 @@ static void uid_cache_free(uid_cache *cache)
         free(cache->items[i].name);
     }
     free(cache->items);
-    cache->items = nullptr;
+    cache->items = NULL;
     cache->len = 0;
     cache->cap = 0;
 }
@@ -1046,22 +1046,22 @@ static const char *dir_reader_next(dir_reader *r)
             } while (n < 0 && errno == EINTR);
             if (n < 0) {
                 r->error = true;
-                return nullptr;
+                return NULL;
             }
             if (n == 0)
-                return nullptr;
+                return NULL;
             r->pos = 0;
             r->len = (size_t)n;
         }
         const size_t name_off = offsetof(struct dirent64_raw, d_name);
         if (r->pos + name_off > r->len) {
             r->error = true;
-            return nullptr;
+            return NULL;
         }
         struct dirent64_raw *ent = (struct dirent64_raw *)(r->buf + r->pos);
         if (ent->d_reclen < name_off || r->pos + ent->d_reclen > r->len) {
             r->error = true;
-            return nullptr;
+            return NULL;
         }
         const char *name = ent->d_name;
         r->pos += ent->d_reclen;
@@ -1076,7 +1076,7 @@ static bool read_pid_names(char ***out_names, size_t *out_count)
     int fd = open("/proc", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
     if (fd < 0)
         return false;
-    char **names = nullptr;
+    char **names = NULL;
     size_t len = 0;
     size_t cap = 0;
     dir_reader reader;
@@ -1140,7 +1140,7 @@ static char *read_comm_name(const char *path)
 {
     int fd = open(path, O_RDONLY | O_CLOEXEC);
     if (fd < 0)
-        return nullptr;
+        return NULL;
     char buf[256];
     size_t len = 0;
     while (len < sizeof buf) {
@@ -1149,7 +1149,7 @@ static char *read_comm_name(const char *path)
             if (errno == EINTR)
                 continue;
             close(fd);
-            return nullptr;
+            return NULL;
         }
         if (n == 0)
             break;
@@ -1160,7 +1160,7 @@ static char *read_comm_name(const char *path)
         size_t clen = 0;
         char *data = read_file_all(path, &clen);
         if (!data)
-            return nullptr;
+            return NULL;
         size_t ts, tl;
         trim_unicode_space(data, clen, &ts, &tl);
         char *res = xstrndup(data + ts, tl);
@@ -1176,7 +1176,7 @@ static char *read_file_all(const char *path, size_t *len_out)
 {
     int fd = open(path, O_RDONLY | O_CLOEXEC);
     if (fd < 0)
-        return nullptr;
+        return NULL;
     size_t len = 0;
     size_t cap = 4096;
     char *data = xmalloc(cap);
@@ -1193,7 +1193,7 @@ static char *read_file_all(const char *path, size_t *len_out)
                 continue;
             free(data);
             close(fd);
-            return nullptr;
+            return NULL;
         }
         if (n == 0)
             break;
@@ -1206,15 +1206,15 @@ static char *read_file_all(const char *path, size_t *len_out)
 
 static owner_map socket_owners(void)
 {
-    owner_map map = {nullptr, 0, 0};
-    char **pids = nullptr;
+    owner_map map = {NULL, 0, 0};
+    char **pids = NULL;
     size_t npids = 0;
     if (!read_pid_names(&pids, &npids))
         return map;
 
     sb_t path;
     sb_init(&path);
-    link_buf link = {nullptr, 0};
+    link_buf link = {NULL, 0};
     dir_reader reader;
 
     for (size_t p = 0; p < npids; p++) {
@@ -1232,7 +1232,7 @@ static owner_map socket_owners(void)
             continue;
         dir_reader_init(&reader, dirfd);
 
-        char *name = nullptr;
+        char *name = NULL;
         for (;;) {
             const char *dname = dir_reader_next(&reader);
             if (!dname)
@@ -1251,7 +1251,7 @@ static owner_map socket_owners(void)
             if (!owner_map_lookup(&map, inode)) {
                 if (!name || name[0] == '\0') {
                     free(name);
-                    name = nullptr;
+                    name = NULL;
                     path.len = base_len;
                     sb_append(&path, "comm");
                     name = read_comm_name(path.data);
@@ -1293,7 +1293,7 @@ char *ports_lookup_user_from_passwd(const char *passwd, size_t len,
 {
     size_t ulen = strlen(uid);
     if (!go_atoi_valid(uid, ulen))
-        return nullptr;
+        return NULL;
 
     char *sub = xmalloc(ulen + 3);
     sub[0] = ':';
@@ -1302,7 +1302,7 @@ char *ports_lookup_user_from_passwd(const char *passwd, size_t len,
     sub[ulen + 2] = '\0';
     size_t sublen = ulen + 2;
 
-    char *result = nullptr;
+    char *result = NULL;
     size_t pos = 0;
     while (pos < len) {
         size_t eol = pos;
@@ -1382,7 +1382,7 @@ bool read_tables(const table_source *sources, size_t nsources, rows_t *out,
 {
     rows_init(out);
     strlist_init(skipped);
-    row_set seen = {nullptr, 0, 0};
+    row_set seen = {NULL, 0, 0};
     bool any = false;
     char last_err[512] = "";
 
@@ -1429,7 +1429,7 @@ bool read_tables(const table_source *sources, size_t nsources, rows_t *out,
         qsort(out->items, out->len, sizeof *out->items, row_cmp);
 
     owner_map owners = socket_owners();
-    uid_cache uids = {nullptr, 0, 0};
+    uid_cache uids = {NULL, 0, 0};
     for (size_t i = 0; i < out->len; i++) {
         ports_row *row = &out->items[i];
         const owner_entry *e = owner_map_lookup(&owners, row->inode);
@@ -1767,7 +1767,7 @@ enum style_id {
 static const char *style_code(enum style_id id, color_profile_t profile)
 {
     if (profile == PROFILE_ASCII)
-        return nullptr;
+        return NULL;
     switch (id) {
     case ST_BOLD:
         return "1";
@@ -1782,7 +1782,7 @@ static const char *style_code(enum style_id id, color_profile_t profile)
         case PROFILE_ANSI:
             return "1;93";
         default:
-            return nullptr;
+            return NULL;
         }
     case ST_TCP_HEAD:
         switch (profile) {
@@ -1793,10 +1793,10 @@ static const char *style_code(enum style_id id, color_profile_t profile)
         case PROFILE_ANSI:
             return "1;96";
         default:
-            return nullptr;
+            return NULL;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 static void sb_append_styled(sb_t *b, enum style_id id, color_profile_t profile,
@@ -2203,7 +2203,7 @@ int ports_run(int argc, char **argv, FILE *out, FILE *err)
     bool want_help = false;
     bool want_version = false;
     int i = 1;
-    char *parse_error = nullptr;
+    char *parse_error = NULL;
 
     for (; i < argc;) {
         const char *s = argv[i];
@@ -2226,7 +2226,7 @@ int ports_run(int argc, char **argv, FILE *out, FILE *err)
         }
         i++;
         bool has_value = false;
-        const char *value = nullptr;
+        const char *value = NULL;
         size_t vlen = 0;
         for (size_t k = 1; k < namelen; k++) {
             if (name[k] == '=') {
@@ -2237,7 +2237,7 @@ int ports_run(int argc, char **argv, FILE *out, FILE *err)
                 break;
             }
         }
-        bool *target = nullptr;
+        bool *target = NULL;
         if (namelen == 1 && name[0] == 'h')
             target = &want_help;
         else if (namelen == 1 && name[0] == 'V')

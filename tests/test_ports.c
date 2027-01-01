@@ -106,16 +106,16 @@ static void test_split_addr(void)
         {"0100007F:0000000000000035", "127.0.0.1", FAM_IPV4, 53, true},
         {"FFFFFFFF:FFFF", "255.255.255.255", FAM_IPV4, 65535, true},
         {"0100007F:0000", "127.0.0.1", FAM_IPV4, 0, true},
-        {"0100007F:10000", nullptr, FAM_IPV4, 0, false},
-        {"0100007F:-1", nullptr, FAM_IPV4, 0, false},
-        {"0100007F:", nullptr, FAM_IPV4, 0, false},
-        {":0050", nullptr, FAM_IPV4, 0, false},
-        {"0100007F:0035:99", nullptr, FAM_IPV4, 0, false},
-        {"1234:0050", nullptr, FAM_IPV4, 0, false},
-        {"0100007G:0050", nullptr, FAM_IPV4, 0, false},
-        {"0100007F:00g5", nullptr, FAM_IPV4, 0, false},
-        {"0100007F:0x50", nullptr, FAM_IPV4, 0, false},
-        {"not-an-address", nullptr, FAM_IPV4, 0, false},
+        {"0100007F:10000", NULL, FAM_IPV4, 0, false},
+        {"0100007F:-1", NULL, FAM_IPV4, 0, false},
+        {"0100007F:", NULL, FAM_IPV4, 0, false},
+        {":0050", NULL, FAM_IPV4, 0, false},
+        {"0100007F:0035:99", NULL, FAM_IPV4, 0, false},
+        {"1234:0050", NULL, FAM_IPV4, 0, false},
+        {"0100007G:0050", NULL, FAM_IPV4, 0, false},
+        {"0100007F:00g5", NULL, FAM_IPV4, 0, false},
+        {"0100007F:0x50", NULL, FAM_IPV4, 0, false},
+        {"not-an-address", NULL, FAM_IPV4, 0, false},
     };
 
     for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
@@ -259,7 +259,7 @@ static void test_read_sockets(const char *dir)
         CHECK(r->scope == SCOPE_LOCALHOST);
         CHECK_STR(r->uid, "1000");
         CHECK_STR(r->inode, "111");
-        CHECK(r->owner == nullptr);
+        CHECK(r->owner == NULL);
     }
     rows_free(&tcp);
 
@@ -316,24 +316,24 @@ static void test_read_sockets(const char *dir)
     rows_t none;
     rows_init(&none);
     CHECK(read_sockets(PROTO_TCP, path, &none, err, sizeof err) != 0);
-    CHECK(strstr(err, "open ") != nullptr);
-    CHECK(strstr(err, path) != nullptr);
-    CHECK(strstr(err, "no such file or directory") != nullptr);
+    CHECK(strstr(err, "open ") != NULL);
+    CHECK(strstr(err, path) != NULL);
+    CHECK(strstr(err, "no such file or directory") != NULL);
     CHECK(none.len == 0);
     rows_free(&none);
 
     rows_t dir_rows;
     rows_init(&dir_rows);
     CHECK(read_sockets(PROTO_TCP, dir, &dir_rows, err, sizeof err) != 0);
-    CHECK(strstr(err, "read ") != nullptr);
-    CHECK(strstr(err, "is a directory") != nullptr);
+    CHECK(strstr(err, "read ") != NULL);
+    CHECK(strstr(err, "is a directory") != NULL);
     rows_free(&dir_rows);
 
     /* A line of 65536 bytes trips bufio.Scanner's token limit. */
     snprintf(path, sizeof path, "%s/toolong", dir);
     {
         FILE *f = fopen(path, "wb");
-        CHECK(f != nullptr);
+        CHECK(f != NULL);
         if (f) {
             fputs("header\n", f);
             for (int i = 0; i < 65536; i++)
@@ -352,7 +352,7 @@ static void test_read_sockets(const char *dir)
     snprintf(path, sizeof path, "%s/maxline", dir);
     {
         FILE *f = fopen(path, "wb");
-        CHECK(f != nullptr);
+        CHECK(f != NULL);
         if (f) {
             fputs("header\n", f);
             for (int i = 0; i < 65535; i++)
@@ -384,8 +384,8 @@ static void test_read_tables(const char *dir)
     strlist_t skipped;
     table_source only_missing[] = {{PROTO_TCP, absent_only}};
     CHECK(!read_tables(only_missing, 1, &rows, &skipped, err, sizeof err));
-    CHECK(strstr(err, "cannot read any socket table: open ") != nullptr);
-    CHECK(strstr(err, absent_only) != nullptr);
+    CHECK(strstr(err, "cannot read any socket table: open ") != NULL);
+    CHECK(strstr(err, absent_only) != NULL);
     CHECK(rows.len == 0);
     CHECK(skipped.len == 0);
     rows_free(&rows);
@@ -397,13 +397,13 @@ static void test_read_tables(const char *dir)
     if (rows.len == 1) {
         CHECK(rows.items[0].port == 53);
         CHECK_STR(rows.items[0].addr, "127.0.0.1");
-        CHECK(rows.items[0].owner != nullptr);
+        CHECK(rows.items[0].owner != NULL);
         CHECK(rows.items[0].owner && rows.items[0].owner[0] != '\0');
     }
     CHECK(skipped.len == 1);
     if (skipped.len == 1) {
-        CHECK(strstr(skipped.items[0], missing) != nullptr);
-        CHECK(strstr(skipped.items[0], "open ") != nullptr);
+        CHECK(strstr(skipped.items[0], missing) != NULL);
+        CHECK(strstr(skipped.items[0], "open ") != NULL);
     }
     rows_free(&rows);
     strlist_free(&skipped);
@@ -459,10 +459,10 @@ static void test_user_lookup(void)
     u = ports_lookup_user_from_passwd(passwd, len, "42");
     CHECK_STR(u, "bob");
     free(u);
-    CHECK(ports_lookup_user_from_passwd(passwd, len, "999") == nullptr);
-    CHECK(ports_lookup_user_from_passwd(passwd, len, "abc") == nullptr);
-    CHECK(ports_lookup_user_from_passwd(passwd, len, "+0") == nullptr);
-    CHECK(ports_lookup_user_from_passwd(passwd, len, "43") == nullptr);
+    CHECK(ports_lookup_user_from_passwd(passwd, len, "999") == NULL);
+    CHECK(ports_lookup_user_from_passwd(passwd, len, "abc") == NULL);
+    CHECK(ports_lookup_user_from_passwd(passwd, len, "+0") == NULL);
+    CHECK(ports_lookup_user_from_passwd(passwd, len, "43") == NULL);
 
     u = lookup_user_name("not-a-uid");
     CHECK_STR(u, "uid not-a-uid");
@@ -501,7 +501,7 @@ static void test_render(void)
     out = render_rows(&empty, PROFILE_ASCII);
     CHECK_STR(out, expected_empty);
     free(out);
-    out = render_rows(nullptr, PROFILE_TRUECOLOR);
+    out = render_rows(NULL, PROFILE_TRUECOLOR);
     CHECK_STR(out,
               "  \x1B[1mports\x1B[0m  \x1B[2mno open ports\x1B[0m");
     free(out);
@@ -578,13 +578,13 @@ static run_result run_args(size_t nargs, const char *const *args)
     argv[0] = dupstr("ports");
     for (size_t i = 0; i < nargs; i++)
         argv[i + 1] = dupstr(args[i]);
-    char *obuf = nullptr;
-    char *ebuf = nullptr;
+    char *obuf = NULL;
+    char *ebuf = NULL;
     size_t olen = 0;
     size_t elen = 0;
     FILE *of = open_memstream(&obuf, &olen);
     FILE *ef = open_memstream(&ebuf, &elen);
-    CHECK(of != nullptr && ef != nullptr);
+    CHECK(of != NULL && ef != NULL);
     int code = ports_run((int)nargs + 1, argv, of, ef);
     fflush(of);
     fflush(ef);
@@ -646,9 +646,9 @@ static void test_run_flags(void)
         const char *args[2];
         size_t n;
     } versions[] = {
-        {{"-V", nullptr}, 1},
-        {{"--version", nullptr}, 1},
-        {{"-V=t", nullptr}, 1},
+        {{"-V", NULL}, 1},
+        {{"--version", NULL}, 1},
+        {{"-V=t", NULL}, 1},
         {{"-h=0", "-V=1"}, 2},
     };
     for (size_t i = 0; i < sizeof versions / sizeof versions[0]; i++) {
@@ -706,15 +706,15 @@ static void test_run_flags(void)
     const char *nl[] = {"a\nb"};
     run_result r = run_args(1, nl);
     CHECK(r.code == 2);
-    CHECK(strstr(r.err, "ports: unexpected argument \"a\\nb\"\n\n") != nullptr);
+    CHECK(strstr(r.err, "ports: unexpected argument \"a\\nb\"\n\n") != NULL);
     free_result(&r);
 
     /* Running with no arguments against the live /proc tables. */
     if (access("/proc/net/tcp", R_OK) == 0) {
-        run_result live = run_args(0, nullptr);
+        run_result live = run_args(0, NULL);
         CHECK(live.code == 0);
-        CHECK(strstr(live.out, "  ports") != nullptr);
-        CHECK(live.err[0] == '\0' || strstr(live.err, "ports: warning: skipped") != nullptr);
+        CHECK(strstr(live.out, "  ports") != NULL);
+        CHECK(live.err[0] == '\0' || strstr(live.err, "ports: warning: skipped") != NULL);
         free_result(&live);
     }
 
@@ -722,14 +722,14 @@ static void test_run_flags(void)
     if (full) {
         char **argv = malloc(sizeof *argv);
         argv[0] = dupstr("ports");
-        char *ebuf = nullptr;
+        char *ebuf = NULL;
         size_t elen = 0;
         FILE *ef = open_memstream(&ebuf, &elen);
         int code = ports_run(1, argv, full, ef);
         fflush(ef);
         fclose(ef);
         CHECK(code == 1);
-        CHECK(strstr(ebuf, "ports: write /dev/stdout:") != nullptr);
+        CHECK(strstr(ebuf, "ports: write /dev/stdout:") != NULL);
         free(ebuf);
         free(argv[0]);
         free(argv);
