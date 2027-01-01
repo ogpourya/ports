@@ -740,14 +740,13 @@ static void test_run_flags(void)
 int main(void)
 {
     char tmpl[] = "/tmp/opencode/ports-test-XXXXXX";
+    char fallback[] = "/tmp/ports-test-XXXXXX";
     char *dir = mkdtemp(tmpl);
-    if (!dir) {
-        char fallback[] = "/tmp/ports-test-XXXXXX";
+    if (!dir)
         dir = mkdtemp(fallback);
-        if (!dir) {
-            fprintf(stderr, "cannot create temp dir\n");
-            return 1;
-        }
+    if (!dir) {
+        fprintf(stderr, "cannot create temp dir\n");
+        return 1;
     }
 
     test_split_addr();
